@@ -1,0 +1,24 @@
+BW Analysis Automation Script
+-------------------------------
+Single script that:
+  1. Reads the master circuit admin spreadsheet and filters by program office
+  2. Pulls BW data from NetScout API for each hostname
+  3. Filters to WAN-facing interfaces (ports 0/0/1 - 0/0/4)
+  4. Selects the best interface per router (highest average peak)
+  5. Deduplicates to one record per site (highest average peak across routers)
+  6. Normalizes circuit sizes to Mbps
+  7. Calculates utilization and flags circuits needing upgrade (>=70%)
+  8. Recommends new circuit size (30% increase, rounded to next standard tier)
+  9. Outputs a two-tab Excel report
+
+CONFIGURATION — edit this section before running
+"""
+
+import requests
+import pandas as pd
+import re
+import sys
+from openpyxl import Workbook
+from openpyxl.styles import PatternFill, Font, Alignment
+from openpyxl.utils import get_column_letter
+from datetime import datetime
